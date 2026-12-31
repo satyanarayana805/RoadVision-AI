@@ -219,8 +219,6 @@ def video_detect():
         "index.html",
         result_video=output_name
     )
-
-
 @app.errorhandler(413)
 def file_too_large(error):
     return "File is too large. Maximum upload size is 100 MB.", 413
@@ -230,4 +228,3 @@ if __name__ == "__main__":
     import os
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
-    )
