@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RoadVision AI | Smart Road Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #081525;
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+            background: #102238;
+            border-bottom: 1px solid #203951;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #4dd8e8;
+        }
+
+        nav a {
+            color: #dbeafe;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        nav a:hover {
+            color: #4dd8e8;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 35px;
+        }
+
+        .hero h1 {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: #4dd8e8;
+        }
+
+        .hero p {
+            color: #a9bbce;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto 60px;
+            padding: 35px;
+            background: #102238;
+            border: 1px solid #29435c;
+            border-radius: 16px;
+        }
+
+        .upload-box {
+            border: 2px dashed #3989a5;
+            border-radius: 14px;
+            padding: 45px 20px;
+            text-align: center;
+            background: #122c43;
+            margin-bottom: 25px;
+        }
+
+        .upload-box h2 {
+            margin-bottom: 12px;
+        }
+
+        .upload-box p {
+            color: #a9bbce;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            color: #dbeafe;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #13a8c3;
+            color: #061827;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4dd8e8;
+        }
+
+        #preview {
+            display: none;
+            max-width: 300px;
+            max-height: 250px;
+            width: auto;
+            height: auto;
+            margin: 20px auto;
+            border-radius: 10px;
+            border: 1px solid #3989a5;
+        }
+
+        .result {
+            margin-top: 35px;
+            text-align: center;
+        }
+
+        .result h2 {
+            margin-bottom: 20px;
+            color: #4dd8e8;
+        }
+
+        .stats {
+            background: #122c43;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .stats h3 {
+            color: #4dd8e8;
+            margin-bottom: 15px;
+        }
+
+        .stats p {
+            color: #dbeafe;
+            padding: 8px 0;
+            border-bottom: 1px solid #29435c;
+        }
+
+        .result img,
+        .result video {
+            width: 100%;
+            max-width: 700px;
+            border-radius: 12px;
+            border: 1px solid #3989a5;
+        }
+
+        .download-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #13a8c3;
+            color: #061827;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .download-btn:hover {
+            background: #4dd8e8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8ca4bb;
+            border-top: 1px solid #203951;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 8px;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .container {
+                margin: 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">RoadVision AI</div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#detection">Detection</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Intelligent <span>Road Object Detection</span></h1>
+
+        <p>
+            AI-powered detection system for identifying road objects
+            in foggy and low-visibility environments.
+        </p>
+    </section>
+
+    <main class="container" id="detection">
+
+        <!-- IMAGE UPLOAD FORM -->
+        <form action="/detect" method="POST" enctype="multipart/form-data">
+
+            <div class="upload-box">
+
+                <h2>Upload Road Image</h2>
+
+                <p>
+                    Select an image to detect vehicles and pedestrians.
+                </p>
+
+                <input type="file" id="imageInput" name="image" accept="image/*" required>
+
+                <br>
+
+                <img id="preview" alt="Selected image preview">
+
+                <br>
+
+                <button type="submit">
+                    Start Image Detection
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- IMAGE DETECTION RESULTS -->
+        {% if result_image %}
+
+        <section class="result">
+
+            <h2>Image Detection Results</h2>
+
+            <div class="stats">
+
+                <h3>
+                    Total Objects Detected: {{ total_objects }}
+                </h3>
+
+                {% for item in detections %}
+
+                <p>
+                    {{ item.name }} -
+                    {{ item.confidence }}% confidence
+                </p>
+
+                {% else %}
+
+                <p>No objects detected.</p>
+
+                {% endfor %}
+
+            </div>
+
+            <img src="{{ url_for('static', filename='results/' + result_image) }}" alt="Detected road objects">
+
+            <br>
+
+            <a href="{{ url_for('static', filename='results/' + result_image) }}" download="{{ result_image }}"
+                class="download-btn">
+                Download Detection Result
+            </a>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- VIDEO UPLOAD FORM -->
+        <form action="/video_detect" method="POST" enctype="multipart/form-data">
+
+            <div class="upload-box">
+
+                <h2>Upload Road Video</h2>
+
+                <p>
+                    Select a road video to detect vehicles and pedestrians.
+                </p>
+
+                <input type="file" name="video" accept="video/mp4,video/avi,video/quicktime,video/x-matroska" required>
+
+                <br>
+
+                <button type="submit">
+                    Start Video Detection
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- VIDEO DETECTION RESULTS -->
+        {% if result_video %}
+
+        <section class="result">
+
+            <h2>Video Detection Results</h2>
+
+            <video controls>
+                <source src="{{ url_for('static', filename='video_results/' + result_video) }}" type="video/mp4">
+
+                Your browser does not support video playback.
+            </video>
+
+            <br>
+
+            <a href="{{ url_for('static', filename='video_results/' + result_video) }}" download="{{ result_video }}"
+                class="download-btn">
+                Download Detected Video
+            </a>
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+    <footer>
+        RoadVision AI | YOLOv10 Based Road Object Detection
+    </footer>
+
+
+    <!-- IMAGE PREVIEW JAVASCRIPT -->
+    <script>
+
+        const imageInput = document.getElementById("imageInput");
+        const preview = document.getElementById("preview");
+
+        imageInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (file) {
+
+                preview.src = URL.createObjectURL(file);
+
+                preview.style.display = "block";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
